@@ -1,17 +1,16 @@
-# Cocktail Menu Generator Demo
+# Cocktail Menu Generator
 
-Static GitHub Pages build for the cocktail menu generator demo.
+A static GitHub Pages demo for generating vintage cocktail menu cards.
 
-## Deploy with GitHub Pages
+## GitHub Pages
 
-1. Create a new GitHub repository.
-2. Upload everything in this folder to the repository root.
-3. In GitHub, open **Settings > Pages**.
-4. Set **Build and deployment** to **Deploy from a branch**.
-5. Select branch `main` and folder `/ (root)`.
-6. Save. GitHub will publish the site at:
+Deploy from:
+
+- Branch: `main`
+- Folder: `/ (root)`
+
+Published URL format:
 
 ```text
-https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/
+https://MMeMercury.github.io/cocktail-menu-generator/
 ```
-
