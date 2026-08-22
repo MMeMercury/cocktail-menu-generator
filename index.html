@@ -6,413 +6,866 @@
   <title>Cocktail Menu Generator Demo</title>
   <style>
     :root {
-      --ink: #2a1b11;
-      --paper: #efd4a2;
-      --paper-light: #f8e8c6;
-      --gold: #b58335;
+      --ink: #2d2017;
+      --muted: #755d47;
+      --paper: #f3ddb3;
+      --paper-2: #fff4dc;
+      --gold: #b78438;
       --teal: #0b7f8d;
-      --blue: #1e9fba;
-      --coral: #bd695f;
-      --shadow: rgba(34, 20, 10, .28);
+      --blue: #279fba;
+      --coral: #ba675c;
+      --night: #15110d;
+      --line: rgba(92, 61, 31, .26);
     }
+
     * { box-sizing: border-box; }
+
     html, body {
-      width: 100%;
-      min-height: 100%;
       margin: 0;
-      background: #120f0b;
+      min-height: 100%;
+      background: var(--night);
       color: var(--ink);
       font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
     }
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-    .shell {
-      min-height: 100vh;
-      padding: clamp(18px, 3vw, 42px);
+
+    body {
       background:
-        linear-gradient(rgba(18, 15, 11, .28), rgba(18, 15, 11, .78)),
-        radial-gradient(circle at 14% 18%, rgba(11, 127, 141, .28), transparent 28%),
-        radial-gradient(circle at 86% 72%, rgba(189, 105, 95, .22), transparent 30%),
-        #17120c;
+        linear-gradient(rgba(21, 17, 13, .42), rgba(21, 17, 13, .9)),
+        radial-gradient(circle at 16% 18%, rgba(11, 127, 141, .24), transparent 30%),
+        radial-gradient(circle at 88% 76%, rgba(186, 103, 92, .18), transparent 31%),
+        #15110d;
     }
-    .workspace { width: min(1440px, 100%); margin: 0 auto; }
-    .intro {
-      color: var(--paper-light);
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      padding: clamp(18px, 3vw, 42px);
+    }
+
+    .topbar {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(280px, 540px);
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
       align-items: end;
       margin-bottom: 24px;
+      color: var(--paper-2);
     }
+
     .eyebrow {
       margin: 0 0 10px;
-      color: #86d3d5;
-      letter-spacing: .12em;
-      text-transform: uppercase;
+      color: #91d4d9;
       font-size: 13px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
     }
+
     h1 {
       margin: 0;
-      font-size: clamp(36px, 6vw, 82px);
-      line-height: .96;
+      font-size: clamp(34px, 5vw, 68px);
+      line-height: 1;
       letter-spacing: 0;
     }
-    .intro p:last-child {
+
+    .topbar p {
+      width: min(620px, 100%);
+      margin: 12px 0 0;
+      color: rgba(255, 244, 220, .82);
+      font-size: clamp(15px, 1.35vw, 20px);
+      line-height: 1.58;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px 13px;
+      border: 1px solid rgba(255, 244, 220, .24);
+      border-radius: 999px;
+      background: rgba(255, 244, 220, .08);
+      color: rgba(255, 244, 220, .86);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #85d0d6;
+      box-shadow: 0 0 16px rgba(133, 208, 214, .7);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(330px, .72fr) minmax(540px, 1.28fr);
+      gap: clamp(18px, 2.4vw, 30px);
+      align-items: start;
+    }
+
+    .panel, .preview-wrap {
+      border: 1px solid rgba(255, 244, 220, .25);
+      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(255, 244, 220, .97), rgba(229, 194, 130, .94));
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .36);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 250, 237, .45);
+    }
+
+    .panel-head h2, .preview-head h2 {
       margin: 0;
-      color: rgba(248, 232, 198, .82);
-      font-size: clamp(15px, 1.5vw, 22px);
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .panel-head p, .step-note, .preview-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
       line-height: 1.55;
     }
-    .tool-grid {
+
+    .controls {
+      padding: 18px 20px 22px;
       display: grid;
-      grid-template-columns: minmax(320px, .78fr) minmax(460px, 1.22fr);
-      gap: clamp(18px, 2.6vw, 34px);
-      align-items: stretch;
+      gap: 16px;
     }
-    .panel {
-      border: 1px solid rgba(239, 212, 162, .28);
-      border-radius: 8px;
-      background:
-        linear-gradient(135deg, rgba(248, 232, 198, .96), rgba(226, 192, 132, .92));
-      box-shadow: 0 24px 70px rgba(0,0,0,.36);
+
+    .step {
+      display: grid;
+      gap: 9px;
     }
-    .control {
-      padding: clamp(18px, 2vw, 26px);
+
+    .step-title {
       display: flex;
-      flex-direction: column;
-      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 15px;
     }
-    .panel-head, .preview-top {
+
+    .step-title span {
+      color: var(--teal);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .upload-box {
+      display: grid;
+      gap: 10px;
+      padding: 13px;
+      border: 1px dashed rgba(45, 32, 23, .34);
+      border-radius: 8px;
+      background: rgba(255, 250, 237, .44);
+    }
+
+    .file-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .file-row input {
+      width: min(100%, 260px);
+    }
+
+    .upload-preview {
+      display: none;
+      width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+      border: 1px solid rgba(45, 32, 23, .16);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, .5);
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid rgba(45, 32, 23, .22);
+      border-radius: 6px;
+      background: rgba(255, 250, 237, .74);
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: rgba(11, 127, 141, .72);
+      box-shadow: 0 0 0 3px rgba(11, 127, 141, .12);
+    }
+
+    textarea {
+      min-height: 190px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .style-card {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid rgba(11, 127, 141, .34);
+      border-radius: 8px;
+      background: rgba(255, 250, 237, .54);
+    }
+
+    .style-card img {
+      width: 80px;
+      height: 80px;
+      border-radius: 6px;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .style-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .style-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 42px;
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: #fff7e6;
+      background: var(--ink);
+      box-shadow: 0 12px 26px rgba(45, 32, 23, .24);
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--teal), #0a5964); }
+    .btn.secondary { background: var(--coral); }
+    .btn.ghost {
+      color: var(--ink);
+      background: rgba(255, 250, 237, .62);
+      border: 1px solid rgba(45, 32, 23, .2);
+      box-shadow: none;
+    }
+
+    .toast {
+      min-height: 22px;
+      color: var(--teal);
+      font-size: 13px;
+    }
+
+    .preview-wrap {
+      background:
+        linear-gradient(145deg, rgba(32, 21, 14, .88), rgba(84, 45, 27, .88)),
+        #2e1d13;
+      padding: 18px;
+    }
+
+    .preview-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 0 0 16px;
+      color: var(--paper-2);
+    }
+
+    .preview-head p { color: rgba(255, 244, 220, .72); }
+
+    .preview-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .sheet {
+      position: relative;
+      min-height: 850px;
+      border-radius: 8px;
+      padding: clamp(26px, 3.4vw, 54px);
+      background:
+        linear-gradient(90deg, rgba(45, 32, 23, .05) 1px, transparent 1px),
+        linear-gradient(rgba(45, 32, 23, .035) 1px, transparent 1px),
+        radial-gradient(circle at 18% 16%, rgba(39, 159, 186, .2), transparent 25%),
+        radial-gradient(circle at 78% 68%, rgba(186, 103, 92, .16), transparent 25%),
+        linear-gradient(160deg, #fff5dc, #f1d4a2 72%, #e2b46b);
+      background-size: 28px 28px, 28px 28px, auto, auto, auto;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(45, 32, 23, .18), 0 18px 60px rgba(0, 0, 0, .28);
+    }
+
+    .sheet::before, .sheet::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      border: 1px solid rgba(45, 32, 23, .22);
+    }
+
+    .sheet::before { inset: 18px; }
+    .sheet::after { inset: 28px; border-color: rgba(183, 132, 56, .42); }
+
+    .sheet-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 26px;
+    }
+
+    .menu-brand {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 116px;
+      gap: 22px;
+      align-items: start;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(45, 32, 23, .3);
+    }
+
+    .menu-brand small {
+      display: block;
+      color: var(--teal);
+      font-size: 13px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .menu-brand h2 {
+      margin: 0;
+      font-size: clamp(38px, 5.2vw, 78px);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+
+    .menu-brand p {
+      margin: 14px 0 0;
+      width: min(560px, 100%);
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    .seal {
+      width: 116px;
+      aspect-ratio: 1;
+      border: 2px solid rgba(45, 32, 23, .46);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--ink);
+      background: rgba(255, 250, 237, .38);
+      transform: rotate(5deg);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .menu-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      gap: 26px;
+      align-items: start;
+    }
+
+    .menu-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .drink {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(45, 32, 23, .19);
+    }
+
+    .drink h3 {
+      margin: 0;
+      font-size: clamp(20px, 2.2vw, 30px);
+      line-height: 1.05;
+    }
+
+    .drink .meta {
+      margin: 5px 0 0;
+      color: var(--teal);
+      font-size: 13px;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    .drink .copy {
+      margin: 7px 0 0;
+      color: var(--muted);
+      line-height: 1.48;
+      font-size: 15px;
+    }
+
+    .price {
+      min-width: 54px;
+      text-align: right;
+      color: var(--coral);
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .aside-card {
+      display: grid;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid rgba(45, 32, 23, .18);
+      border-radius: 8px;
+      background: rgba(255, 250, 237, .42);
+    }
+
+    .feature-img {
+      width: 100%;
+      aspect-ratio: 1 / 1.2;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 7px;
+      border: 1px solid rgba(45, 32, 23, .18);
+      background: rgba(255, 255, 255, .42);
+    }
+
+    .aside-card h3 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.05;
+    }
+
+    .aside-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .qr-box {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(45, 32, 23, .18);
+    }
+
+    .qr {
+      width: 72px;
+      aspect-ratio: 1;
+      border: 1px solid rgba(45, 32, 23, .45);
+      background:
+        linear-gradient(90deg, var(--ink) 10px, transparent 10px 18px, var(--ink) 18px 28px, transparent 28px),
+        linear-gradient(var(--ink) 10px, transparent 10px 18px, var(--ink) 18px 28px, transparent 28px),
+        #fff8e7;
+      background-size: 36px 36px;
+    }
+
+    .footer-note {
       display: flex;
       justify-content: space-between;
       gap: 14px;
-      align-items: center;
-      border-bottom: 1px solid rgba(42, 27, 17, .24);
-      padding-bottom: 14px;
-    }
-    .label, .panel-head span, .preview-top span, .card-data span {
-      display: block;
-      color: rgba(42, 27, 17, .68);
-      font-size: 12px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-    .panel-head strong, .preview-top strong { color: var(--teal); font-size: 15px; }
-    .upload-box {
-      min-height: 190px;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      gap: 8px;
-      padding: 22px;
-      border: 2px dashed rgba(42, 27, 17, .32);
-      border-radius: 8px;
-      background: rgba(255, 251, 236, .34);
-    }
-    .upload-box input { position: absolute; opacity: 0; pointer-events: none; }
-    .upload-icon {
-      width: 48px;
-      height: 48px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--ink);
-      color: var(--paper-light);
-      font-size: 34px;
-      line-height: 1;
-    }
-    .upload-box b { font-size: 24px; }
-    .upload-box small {
-      max-width: 280px;
-      overflow-wrap: anywhere;
-      line-height: 1.35;
-      color: rgba(42, 27, 17, .62);
-    }
-    .fields { display: grid; gap: 12px; }
-    .fields label { display: grid; gap: 7px; }
-    .fields input {
-      width: 100%;
-      min-height: 44px;
-      border: 1px solid rgba(42, 27, 17, .28);
-      border-radius: 6px;
-      background: rgba(255, 249, 231, .64);
-      color: var(--ink);
-      padding: 9px 11px;
-      letter-spacing: .03em;
-    }
-    .style-option {
-      display: grid;
-      grid-template-columns: 72px 1fr;
-      align-items: center;
-      gap: 12px;
-      text-align: left;
-      border: 1px solid var(--gold);
-      border-radius: 8px;
-      padding: 10px;
-      background: rgba(11, 127, 141, .1);
-      color: var(--ink);
-    }
-    .style-option img {
-      width: 72px;
-      aspect-ratio: 2 / 3;
-      object-fit: cover;
-      border-radius: 4px;
-      border: 1px solid rgba(42, 27, 17, .28);
-    }
-    .style-option b, .style-option small { display: block; }
-    .style-option small { margin-top: 4px; color: rgba(42, 27, 17, .64); line-height: 1.35; }
-    .generate, .ghost {
-      min-height: 46px;
-      border-radius: 999px;
-      border: 1px solid var(--ink);
-      transition: transform .2s ease, filter .2s ease;
-    }
-    .generate { background: var(--ink); color: var(--paper-light); }
-    .ghost { padding: 0 18px; background: rgba(255, 249, 231, .46); color: var(--ink); }
-    .generate:hover, .ghost:hover { transform: translateY(-1px); filter: brightness(1.04); }
-    .preview {
-      padding: clamp(18px, 2vw, 28px);
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: 18px;
-    }
-    .archive-card {
-      width: min(520px, 100%);
-      margin: 0 auto;
-      aspect-ratio: 2 / 3;
-      background: var(--paper);
-      padding: 18px;
-      border: 1px solid rgba(42, 27, 17, .4);
-      box-shadow: 0 18px 46px var(--shadow);
-      transition: transform .3s ease, box-shadow .3s ease;
-    }
-    .archive-card.generated {
-      transform: rotate(-.8deg);
-      box-shadow: 0 26px 60px rgba(34,20,10,.36);
-    }
-    .card-border {
-      height: 100%;
-      border: 2px double var(--ink);
-      padding: 14px;
-      display: grid;
-      grid-template-rows: minmax(0, 1fr) auto auto;
-      gap: 12px;
-      position: relative;
-      overflow: hidden;
-    }
-    .card-border:before, .card-border:after {
-      content: "";
-      position: absolute;
-      width: 54px;
-      height: 54px;
-      border: 2px solid rgba(42, 27, 17, .42);
-      transform: rotate(45deg);
-    }
-    .card-border:before { left: -32px; top: -32px; }
-    .card-border:after { right: -32px; bottom: -32px; }
-    .card-image {
-      position: relative;
-      min-height: 0;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      border-bottom: 1px solid rgba(42, 27, 17, .28);
-    }
-    .card-image img {
-      max-width: 96%;
-      max-height: 96%;
-      object-fit: contain;
-      mix-blend-mode: multiply;
-      filter: saturate(.95) contrast(1.04);
-      z-index: 2;
-    }
-    .wash { position: absolute; border-radius: 50%; filter: blur(12px); opacity: .38; }
-    .wash-blue { width: 58%; height: 32%; right: 2%; bottom: 7%; background: var(--blue); }
-    .wash-coral { width: 44%; height: 26%; left: 2%; bottom: 8%; background: var(--coral); }
-    .card-title {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      align-items: end;
-      gap: 14px;
-      border-bottom: 1px solid var(--ink);
-      padding-bottom: 10px;
-    }
-    .card-title span { white-space: nowrap; font-size: clamp(16px, 2vw, 24px); }
-    .card-title h2 {
-      min-width: 0;
-      margin: 0;
-      text-align: center;
-      font-size: clamp(28px, 4vw, 52px);
-      line-height: .95;
-      letter-spacing: .06em;
-      overflow-wrap: anywhere;
-    }
-    .card-data {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-top: 1px solid rgba(42, 27, 17, .36);
-    }
-    .card-data > div {
-      padding: 12px;
-      border-bottom: 1px dashed rgba(42, 27, 17, .3);
-    }
-    .card-data b {
-      display: block;
-      margin-top: 7px;
-      line-height: 1.24;
-      overflow-wrap: anywhere;
-    }
-    .hint { grid-column: span 2; text-align: center; background: rgba(189, 105, 95, .08); }
-    .notes {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .notes span {
-      min-height: 44px;
-      display: grid;
-      align-items: center;
-      border: 1px solid rgba(42, 27, 17, .18);
-      border-radius: 6px;
-      padding: 8px 10px;
-      color: rgba(42, 27, 17, .72);
-      background: rgba(255, 249, 231, .34);
+      padding-top: 14px;
+      border-top: 2px solid rgba(45, 32, 23, .24);
+      color: rgba(45, 32, 23, .68);
       font-size: 13px;
-      line-height: 1.3;
+      text-transform: uppercase;
+      letter-spacing: .08em;
     }
-    @media (max-width: 980px) {
-      .intro, .tool-grid { grid-template-columns: 1fr; }
-      .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    @media (max-width: 1060px) {
+      .workspace, .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-tools {
+        justify-content: start;
+      }
     }
-    @media (max-width: 560px) {
-      .shell { padding: 12px; }
-      h1 { font-size: 40px; }
-      .panel-head, .preview-top, .card-title { align-items: start; grid-template-columns: 1fr; flex-direction: column; }
-      .archive-card { padding: 10px; }
-      .card-border { padding: 10px; }
-      .card-data { grid-template-columns: 1fr; }
-      .hint { grid-column: auto; }
-      .notes { grid-template-columns: 1fr; }
+
+    @media (max-width: 720px) {
+      .shell {
+        padding: 14px;
+      }
+
+      .two-col, .actions, .menu-brand, .menu-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sheet {
+        min-height: auto;
+        padding: 28px 22px;
+      }
+
+      .sheet::before { inset: 10px; }
+      .sheet::after { inset: 16px; }
+
+      .seal {
+        width: 92px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .topbar, .panel, .preview-head {
+        display: none;
+      }
+
+      .shell {
+        padding: 0;
+        width: 100%;
+      }
+
+      .workspace {
+        display: block;
+      }
+
+      .preview-wrap {
+        border: 0;
+        padding: 0;
+        box-shadow: none;
+        background: #fff;
+      }
+
+      .sheet {
+        width: 210mm;
+        min-height: 297mm;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
 <body>
   <main class="shell">
-    <section class="workspace">
-      <div class="intro">
-        <div>
-          <p class="eyebrow">Cocktail Archive Generator</p>
-          <h1>酒单生成器 demo</h1>
-        </div>
-        <p>上传自己的酒单或酒款图片，选择图鉴风格，生成统一的复古酒单卡片预览。</p>
+    <section class="topbar">
+      <div>
+        <p class="eyebrow">Route A Demo · Menu Refine Studio</p>
+        <h1>酒单优化工作台</h1>
+        <p>上传旧酒单，整理酒款信息，用当前手绘复古风格生成一版更适合展示、打印和线上菜单的新版酒单。</p>
       </div>
-      <div class="tool-grid">
-        <section class="panel control" aria-label="酒单生成控制台">
-          <div class="panel-head">
-            <span>Input</span>
-            <strong id="status">已生成预览</strong>
-          </div>
-          <label class="upload-box">
-            <input id="upload" type="file" accept="image/*" />
-            <span class="upload-icon">+</span>
-            <b>上传酒单图片</b>
-            <small id="fileName">blue_orchid_menu_card.png</small>
-          </label>
-          <div class="fields">
-            <label><span class="label">酒款名称</span><input id="drinkName" value="BLUE ORCHID" /></label>
-            <label><span class="label">基酒</span><input id="base" value="GIN" /></label>
-            <label><span class="label">风味关键词</span><input id="taste" value="FLORAL / COOL / LIGHT" /></label>
-          </div>
-          <div class="fields">
-            <span class="label">风格</span>
-            <button class="style-option" type="button">
-              <img src="blue_orchid_menu_card.png" alt="" />
-              <span><b>当前图鉴风格</b><small>复古纸张 / 手绘插画 / 档案卡</small></span>
-            </button>
-          </div>
-          <button id="generate" class="generate" type="button">生成优化后酒单</button>
-        </section>
-        <section class="panel preview" aria-label="优化后酒单预览">
-          <div class="preview-top">
-            <div><span>Output</span><strong>Optimized Menu Card</strong></div>
-            <button id="regenerate" class="ghost" type="button">重新生成</button>
-          </div>
-          <article id="card" class="archive-card generated">
-            <div class="card-border">
-              <div class="card-image">
-                <img id="previewImage" src="blue_orchid_menu_card.png" alt="上传的酒单预览" />
-                <div class="wash wash-blue"></div>
-                <div class="wash wash-coral"></div>
+      <div class="status-pill"><i class="status-dot"></i>当前风格：手绘复古酒单</div>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>制作流程</h2>
+          <p>现在是 demo 版：上传图片用于参考，酒款内容可手动校对；后续可以接入自动识别、更多风格和线上链接。</p>
+        </div>
+
+        <div class="controls">
+          <div class="step">
+            <div class="step-title">1. 上传旧酒单 <span>Reference</span></div>
+            <div class="upload-box">
+              <div class="file-row">
+                <input id="menuUpload" type="file" accept="image/*" />
+                <button class="btn ghost" id="clearUpload" type="button">清除图片</button>
               </div>
-              <div class="card-title">
-                <span>No. 008</span>
-                <h2 id="cardName">BLUE ORCHID</h2>
-              </div>
-              <div class="card-data">
-                <div><span>BASE</span><b id="cardBase">GIN</b></div>
-                <div><span>TASTE</span><b id="cardTaste">FLORAL / COOL / LIGHT</b></div>
-                <div class="hint"><span>UNLOCK HINT</span><b>UPLOAD · STYLE · GENERATE</b></div>
+              <img id="uploadPreview" class="upload-preview" alt="上传的旧酒单预览" />
+              <p class="step-note">图片会保留在你的浏览器里，用来辅助对照，不会上传到服务器。</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-title">2. 店铺信息 <span>Brand</span></div>
+            <label>店名
+              <input id="brandName" type="text" value="Mercury Bar" />
+            </label>
+            <div class="two-col">
+              <label>副标题
+                <input id="subtitle" type="text" value="Seasonal Cocktail Archive" />
+              </label>
+              <label>页脚标语
+                <input id="footerLine" type="text" value="Hand-drawn drinks · Fresh citrus · Low light" />
+              </label>
+            </div>
+            <label>菜单说明
+              <input id="menuIntro" type="text" value="A concise house list rebuilt from the original menu, with clearer flavor notes and stronger visual identity." />
+            </label>
+          </div>
+
+          <div class="step">
+            <div class="step-title">3. 酒款内容 <span>Items</span></div>
+            <label>每行一杯酒，格式：酒名 | 基酒/类型 | 风味描述 | 价格
+              <textarea id="menuItems">Blue Orchid | Gin, blue citrus, dried lily | 清亮蓝色酒体，带有柑橘、花香和轻微草本感。 | 78
+Velvet Negroni | Gin, Campari, sweet vermouth | 苦甜平衡，橙皮香气更突出，适合餐前饮用。 | 82
+Pearl Martini | Vodka, dry vermouth, mineral brine | 冷冽、干净、带一点海盐矿物感。 | 88
+Night Jasmine | Rum, jasmine tea, lime | 茉莉茶香、青柠酸度和朗姆甜感组合。 | 76</textarea>
+            </label>
+            <p class="step-note">这一步对应“把原酒单变成可编辑数据”。真实产品里这里会由上传图片自动识别，再让用户确认。</p>
+          </div>
+
+          <div class="step">
+            <div class="step-title">4. 选择风格 <span>Style</span></div>
+            <div class="style-card">
+              <img src="blue_orchid_menu_card.png" alt="手绘复古酒单风格参考图" />
+              <div>
+                <strong>手绘复古酒单</strong>
+                <p>水彩酒体、纸张纹理、档案卡片感，适合鸡尾酒吧、咖啡酒馆、主题餐厅。</p>
               </div>
             </div>
-          </article>
-          <div class="notes">
-            <span>识别酒名、基酒、风味关键词</span>
-            <span>统一成复古图鉴卡片版式</span>
-            <span>保留原酒视觉特征并提升质感</span>
-            <span>生成可放入 Cocktail Index 的卡片</span>
           </div>
-        </section>
-      </div>
+
+          <div class="actions">
+            <button class="btn primary" id="generateBtn" type="button">生成优化酒单</button>
+            <button class="btn secondary" id="printBtn" type="button">打印 / 存 PDF</button>
+            <button class="btn ghost" id="copyBtn" type="button">复制菜单文案</button>
+            <button class="btn ghost" id="sampleBtn" type="button">恢复示例</button>
+          </div>
+          <div class="toast" id="toast" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <section class="preview-wrap">
+        <div class="preview-head">
+          <div>
+            <h2>优化后酒单预览</h2>
+            <p>这是面向顾客的展示版，可用于打印、截图或后续生成线上菜单。</p>
+          </div>
+          <div class="preview-tools">
+            <button class="btn ghost" id="compactBtn" type="button">紧凑排版</button>
+            <button class="btn ghost" id="classicBtn" type="button">经典排版</button>
+          </div>
+        </div>
+
+        <article class="sheet" id="menuSheet">
+          <div class="sheet-inner">
+            <header class="menu-brand">
+              <div>
+                <small id="previewSubtitle">Seasonal Cocktail Archive</small>
+                <h2 id="previewBrand">Mercury Bar</h2>
+                <p id="previewIntro">A concise house list rebuilt from the original menu, with clearer flavor notes and stronger visual identity.</p>
+              </div>
+              <div class="seal">Archive<br />Menu<br />No. 01</div>
+            </header>
+
+            <div class="menu-layout">
+              <div class="menu-list" id="previewItems"></div>
+
+              <aside class="aside-card">
+                <img class="feature-img" src="blue_orchid_menu_card.png" alt="主推鸡尾酒插画" />
+                <div>
+                  <h3 id="featureName">Blue Orchid</h3>
+                  <p id="featureCopy">今日主推：清亮蓝色酒体，带有柑橘、花香和轻微草本感。</p>
+                </div>
+                <div class="qr-box">
+                  <div class="qr" aria-hidden="true"></div>
+                  <p>扫码查看完整线上酒单、过敏原信息与当季推荐。</p>
+                </div>
+              </aside>
+            </div>
+
+            <footer class="footer-note">
+              <span id="previewFooter">Hand-drawn drinks · Fresh citrus · Low light</span>
+              <span>Generated Demo</span>
+            </footer>
+          </div>
+        </article>
+      </section>
     </section>
   </main>
+
   <script>
-    const upload = document.getElementById("upload");
-    const fileName = document.getElementById("fileName");
-    const status = document.getElementById("status");
-    const previewImage = document.getElementById("previewImage");
-    const card = document.getElementById("card");
-    const drinkName = document.getElementById("drinkName");
-    const base = document.getElementById("base");
-    const taste = document.getElementById("taste");
-    const cardName = document.getElementById("cardName");
-    const cardBase = document.getElementById("cardBase");
-    const cardTaste = document.getElementById("cardTaste");
+    const defaults = {
+      brandName: "Mercury Bar",
+      subtitle: "Seasonal Cocktail Archive",
+      footerLine: "Hand-drawn drinks · Fresh citrus · Low light",
+      menuIntro: "A concise house list rebuilt from the original menu, with clearer flavor notes and stronger visual identity.",
+      menuItems: `Blue Orchid | Gin, blue citrus, dried lily | 清亮蓝色酒体，带有柑橘、花香和轻微草本感。 | 78
+Velvet Negroni | Gin, Campari, sweet vermouth | 苦甜平衡，橙皮香气更突出，适合餐前饮用。 | 82
+Pearl Martini | Vodka, dry vermouth, mineral brine | 冷冽、干净、带一点海盐矿物感。 | 88
+Night Jasmine | Rum, jasmine tea, lime | 茉莉茶香、青柠酸度和朗姆甜感组合。 | 76`
+    };
 
-    function markPending() {
-      status.textContent = "已读取原始酒单";
-      card.classList.remove("generated");
+    const fields = {
+      brandName: document.getElementById("brandName"),
+      subtitle: document.getElementById("subtitle"),
+      footerLine: document.getElementById("footerLine"),
+      menuIntro: document.getElementById("menuIntro"),
+      menuItems: document.getElementById("menuItems")
+    };
+
+    const preview = {
+      brand: document.getElementById("previewBrand"),
+      subtitle: document.getElementById("previewSubtitle"),
+      intro: document.getElementById("previewIntro"),
+      footer: document.getElementById("previewFooter"),
+      items: document.getElementById("previewItems"),
+      featureName: document.getElementById("featureName"),
+      featureCopy: document.getElementById("featureCopy")
+    };
+
+    const toast = document.getElementById("toast");
+    const upload = document.getElementById("menuUpload");
+    const uploadPreview = document.getElementById("uploadPreview");
+    const sheet = document.getElementById("menuSheet");
+
+    function parseItems(text) {
+      return text
+        .split(/\n+/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map((line, index) => {
+          const parts = line.split("|").map(part => part.trim());
+          return {
+            name: parts[0] || `Drink ${index + 1}`,
+            base: parts[1] || "House cocktail",
+            copy: parts[2] || "口感清晰，层次更适合新版酒单展示。",
+            price: parts[3] || ""
+          };
+        });
     }
 
-    function syncText() {
-      cardName.textContent = (drinkName.value || "UNTITLED").toUpperCase();
-      cardBase.textContent = (base.value || "UNKNOWN").toUpperCase();
-      cardTaste.textContent = (taste.value || "TO BE ANALYZED").toUpperCase();
+    function showToast(message) {
+      toast.textContent = message;
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => {
+        toast.textContent = "";
+      }, 2600);
     }
 
-    upload.addEventListener("change", () => {
-      const file = upload.files && upload.files[0];
+    function renderMenu() {
+      const items = parseItems(fields.menuItems.value);
+      preview.brand.textContent = fields.brandName.value.trim() || defaults.brandName;
+      preview.subtitle.textContent = fields.subtitle.value.trim() || defaults.subtitle;
+      preview.intro.textContent = fields.menuIntro.value.trim() || defaults.menuIntro;
+      preview.footer.textContent = fields.footerLine.value.trim() || defaults.footerLine;
+
+      preview.items.innerHTML = "";
+      items.forEach(item => {
+        const row = document.createElement("section");
+        row.className = "drink";
+        row.innerHTML = `
+          <div>
+            <h3></h3>
+            <p class="meta"></p>
+            <p class="copy"></p>
+          </div>
+          <div class="price"></div>
+        `;
+        row.querySelector("h3").textContent = item.name;
+        row.querySelector(".meta").textContent = item.base;
+        row.querySelector(".copy").textContent = item.copy;
+        row.querySelector(".price").textContent = item.price ? `¥${item.price}` : "";
+        preview.items.appendChild(row);
+      });
+
+      const feature = items[0] || parseItems(defaults.menuItems)[0];
+      preview.featureName.textContent = feature.name;
+      preview.featureCopy.textContent = `今日主推：${feature.copy}`;
+      showToast(`已生成 ${items.length} 款酒的优化酒单。`);
+    }
+
+    function copyMenuText() {
+      const items = parseItems(fields.menuItems.value);
+      const lines = [
+        fields.brandName.value.trim() || defaults.brandName,
+        fields.subtitle.value.trim() || defaults.subtitle,
+        "",
+        fields.menuIntro.value.trim() || defaults.menuIntro,
+        "",
+        ...items.map(item => `${item.name} - ${item.base} - ${item.copy}${item.price ? ` - ¥${item.price}` : ""}`)
+      ];
+      navigator.clipboard.writeText(lines.join("\n"))
+        .then(() => showToast("菜单文案已复制。"))
+        .catch(() => showToast("浏览器不允许复制，请手动选择文本。"));
+    }
+
+    upload.addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
-      previewImage.src = URL.createObjectURL(file);
-      fileName.textContent = file.name;
-      markPending();
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadPreview.src = reader.result;
+        uploadPreview.style.display = "block";
+        showToast("旧酒单图片已载入，可对照整理酒款。");
+      };
+      reader.readAsDataURL(file);
     });
 
-    [drinkName, base, taste].forEach((input) => {
-      input.addEventListener("input", () => {
-        input.value = input.value.toUpperCase();
-        syncText();
-        markPending();
+    document.getElementById("clearUpload").addEventListener("click", () => {
+      upload.value = "";
+      uploadPreview.removeAttribute("src");
+      uploadPreview.style.display = "none";
+      showToast("已清除旧酒单图片。");
+    });
+
+    document.getElementById("generateBtn").addEventListener("click", renderMenu);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("copyBtn").addEventListener("click", copyMenuText);
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      Object.entries(defaults).forEach(([key, value]) => {
+        fields[key].value = value;
+      });
+      renderMenu();
+    });
+
+    document.getElementById("compactBtn").addEventListener("click", () => {
+      sheet.style.minHeight = "720px";
+      sheet.style.padding = "32px";
+      showToast("已切换为紧凑排版。");
+    });
+
+    document.getElementById("classicBtn").addEventListener("click", () => {
+      sheet.style.minHeight = "";
+      sheet.style.padding = "";
+      showToast("已切换为经典排版。");
+    });
+
+    Object.values(fields).forEach(field => {
+      field.addEventListener("input", () => {
+        window.clearTimeout(renderMenu.timer);
+        renderMenu.timer = window.setTimeout(renderMenu, 220);
       });
     });
 
-    function generate() {
-      syncText();
-      status.textContent = "已生成预览";
-      card.classList.add("generated");
-    }
-
-    document.getElementById("generate").addEventListener("click", generate);
-    document.getElementById("regenerate").addEventListener("click", generate);
+    renderMenu();
   </script>
 </body>
 </html>
