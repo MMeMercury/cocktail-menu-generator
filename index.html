@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cocktail Menu Generator Demo</title>
+  <title>Cocktail Index Generator Demo</title>
   <style>
     :root {
-      --ink: #2d2017;
-      --muted: #755d47;
-      --paper: #f3ddb3;
-      --paper-2: #fff4dc;
-      --gold: #b78438;
-      --teal: #0b7f8d;
-      --blue: #279fba;
-      --coral: #ba675c;
-      --night: #15110d;
-      --line: rgba(92, 61, 31, .26);
+      --ink: #24170f;
+      --brown: #743f2b;
+      --paper: #e9c57f;
+      --paper-light: #f8e2ac;
+      --teal: #0b767c;
+      --teal-deep: #064d53;
+      --coral: #c45d50;
+      --rose: #e78977;
+      --cream: #fff0c4;
+      --line: rgba(36, 23, 15, .78);
+      --soft-line: rgba(36, 23, 15, .28);
+      --night: #14100d;
     }
 
     * { box-sizing: border-box; }
@@ -30,10 +32,10 @@
 
     body {
       background:
-        linear-gradient(rgba(21, 17, 13, .42), rgba(21, 17, 13, .9)),
-        radial-gradient(circle at 16% 18%, rgba(11, 127, 141, .24), transparent 30%),
-        radial-gradient(circle at 88% 76%, rgba(186, 103, 92, .18), transparent 31%),
-        #15110d;
+        linear-gradient(rgba(20, 16, 13, .22), rgba(20, 16, 13, .9)),
+        radial-gradient(circle at 12% 16%, rgba(11, 118, 124, .26), transparent 28%),
+        radial-gradient(circle at 88% 72%, rgba(196, 93, 80, .2), transparent 30%),
+        #14100d;
     }
 
     button, input, textarea, select {
@@ -41,29 +43,26 @@
       color: inherit;
     }
 
-    button {
-      border: 0;
-      cursor: pointer;
-    }
+    button { border: 0; cursor: pointer; }
 
     .shell {
-      width: min(1480px, 100%);
+      width: min(1540px, 100%);
       margin: 0 auto;
-      padding: clamp(18px, 3vw, 42px);
+      padding: clamp(16px, 2.6vw, 40px);
     }
 
-    .topbar {
+    .top {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 24px;
+      gap: 20px;
       align-items: end;
-      margin-bottom: 24px;
-      color: var(--paper-2);
+      margin-bottom: 20px;
+      color: var(--cream);
     }
 
     .eyebrow {
-      margin: 0 0 10px;
-      color: #91d4d9;
+      margin: 0 0 8px;
+      color: #85d2d6;
       font-size: 13px;
       letter-spacing: .14em;
       text-transform: uppercase;
@@ -71,120 +70,154 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(34px, 5vw, 68px);
-      line-height: 1;
+      font-size: clamp(34px, 5vw, 70px);
+      line-height: .96;
       letter-spacing: 0;
     }
 
-    .topbar p {
-      width: min(620px, 100%);
-      margin: 12px 0 0;
-      color: rgba(255, 244, 220, .82);
+    .top p {
+      margin: 10px 0 0;
+      width: min(760px, 100%);
+      color: rgba(255, 240, 196, .82);
+      line-height: 1.55;
       font-size: clamp(15px, 1.35vw, 20px);
-      line-height: 1.58;
     }
 
-    .status-pill {
+    .style-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       min-height: 38px;
-      padding: 8px 13px;
-      border: 1px solid rgba(255, 244, 220, .24);
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 240, 196, .28);
       border-radius: 999px;
-      background: rgba(255, 244, 220, .08);
-      color: rgba(255, 244, 220, .86);
+      background: rgba(255, 240, 196, .08);
       font-size: 13px;
       white-space: nowrap;
     }
 
-    .status-dot {
-      width: 8px;
-      height: 8px;
+    .style-pill i {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: #85d0d6;
-      box-shadow: 0 0 16px rgba(133, 208, 214, .7);
+      background: var(--teal);
+      box-shadow: 0 0 14px rgba(133, 210, 214, .7);
     }
 
     .workspace {
       display: grid;
-      grid-template-columns: minmax(330px, .72fr) minmax(540px, 1.28fr);
-      gap: clamp(18px, 2.4vw, 30px);
+      grid-template-columns: minmax(330px, .72fr) minmax(560px, 1.28fr);
+      gap: clamp(16px, 2.3vw, 30px);
       align-items: start;
     }
 
-    .panel, .preview-wrap {
-      border: 1px solid rgba(255, 244, 220, .25);
+    .panel, .stage {
+      border: 2px solid rgba(255, 240, 196, .24);
       border-radius: 8px;
-      background: linear-gradient(145deg, rgba(255, 244, 220, .97), rgba(229, 194, 130, .94));
-      box-shadow: 0 24px 80px rgba(0, 0, 0, .36);
       overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .34);
+    }
+
+    .panel {
+      background: linear-gradient(145deg, rgba(255, 238, 197, .98), rgba(225, 181, 101, .96));
     }
 
     .panel-head {
-      padding: 18px 20px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(255, 250, 237, .45);
+      padding: 17px 18px;
+      border-bottom: 2px solid rgba(36, 23, 15, .22);
+      background:
+        linear-gradient(90deg, rgba(36, 23, 15, .05) 1px, transparent 1px),
+        rgba(255, 246, 224, .5);
+      background-size: 18px 18px;
     }
 
-    .panel-head h2, .preview-head h2 {
+    .panel-head h2, .stage-head h2 {
       margin: 0;
-      font-size: 20px;
+      font-size: 21px;
       letter-spacing: 0;
     }
 
-    .panel-head p, .step-note, .preview-head p {
+    .panel-head p, .help, .stage-head p {
       margin: 6px 0 0;
-      color: var(--muted);
+      color: rgba(36, 23, 15, .66);
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     .controls {
-      padding: 18px 20px 22px;
       display: grid;
-      gap: 16px;
+      gap: 15px;
+      padding: 18px;
     }
 
-    .step {
+    .block {
       display: grid;
       gap: 9px;
     }
 
-    .step-title {
+    .block-title {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
       font-weight: 700;
       font-size: 15px;
     }
 
-    .step-title span {
+    .block-title span {
       color: var(--teal);
       font-size: 12px;
       letter-spacing: .08em;
       text-transform: uppercase;
     }
 
+    label {
+      display: grid;
+      gap: 6px;
+      color: rgba(36, 23, 15, .68);
+      font-size: 13px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      border: 1px solid rgba(36, 23, 15, .28);
+      border-radius: 6px;
+      background: rgba(255, 246, 224, .72);
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 126px;
+      resize: vertical;
+      line-height: 1.52;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: rgba(11, 118, 124, .72);
+      box-shadow: 0 0 0 3px rgba(11, 118, 124, .12);
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     .upload-box {
       display: grid;
       gap: 10px;
-      padding: 13px;
-      border: 1px dashed rgba(45, 32, 23, .34);
+      padding: 12px;
+      border: 1px dashed rgba(36, 23, 15, .38);
       border-radius: 8px;
-      background: rgba(255, 250, 237, .44);
+      background: rgba(255, 246, 224, .44);
     }
 
     .file-row {
       display: flex;
-      gap: 10px;
       align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-    }
-
-    .file-row input {
-      width: min(100%, 260px);
     }
 
     .upload-preview {
@@ -192,72 +225,40 @@
       width: 100%;
       max-height: 210px;
       object-fit: contain;
-      border: 1px solid rgba(45, 32, 23, .16);
+      border: 1px solid rgba(36, 23, 15, .2);
       border-radius: 6px;
-      background: rgba(255, 255, 255, .5);
+      background: rgba(255,255,255,.4);
     }
 
-    label {
+    .style-ref {
       display: grid;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    input[type="text"], textarea {
-      width: 100%;
-      border: 1px solid rgba(45, 32, 23, .22);
-      border-radius: 6px;
-      background: rgba(255, 250, 237, .74);
-      padding: 10px 11px;
-      outline: none;
-    }
-
-    input[type="text"]:focus, textarea:focus {
-      border-color: rgba(11, 127, 141, .72);
-      box-shadow: 0 0 0 3px rgba(11, 127, 141, .12);
-    }
-
-    textarea {
-      min-height: 190px;
-      resize: vertical;
-      line-height: 1.55;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .style-card {
-      display: grid;
-      grid-template-columns: 80px 1fr;
+      grid-template-columns: 86px 1fr;
       gap: 12px;
       align-items: center;
       padding: 10px;
-      border: 1px solid rgba(11, 127, 141, .34);
+      border: 1px solid rgba(36, 23, 15, .22);
       border-radius: 8px;
-      background: rgba(255, 250, 237, .54);
+      background: rgba(255, 246, 224, .48);
     }
 
-    .style-card img {
-      width: 80px;
-      height: 80px;
+    .style-ref img {
+      width: 86px;
+      height: 104px;
+      border: 2px solid rgba(36, 23, 15, .54);
       border-radius: 6px;
       object-fit: cover;
       object-position: center top;
     }
 
-    .style-card strong {
+    .style-ref strong {
       display: block;
       margin-bottom: 4px;
       font-size: 15px;
     }
 
-    .style-card p {
+    .style-ref p {
       margin: 0;
-      color: var(--muted);
+      color: rgba(36, 23, 15, .66);
       font-size: 13px;
       line-height: 1.45;
     }
@@ -272,306 +273,454 @@
       min-height: 42px;
       border-radius: 6px;
       padding: 10px 12px;
-      color: #fff7e6;
+      color: var(--cream);
       background: var(--ink);
-      box-shadow: 0 12px 26px rgba(45, 32, 23, .24);
-      transition: transform .18s ease, background .18s ease;
+      box-shadow: 0 12px 26px rgba(36, 23, 15, .22);
+      transition: transform .18s ease;
     }
 
     .btn:hover { transform: translateY(-1px); }
-    .btn.primary { background: linear-gradient(135deg, var(--teal), #0a5964); }
+    .btn.primary { background: linear-gradient(135deg, var(--teal), var(--teal-deep)); }
     .btn.secondary { background: var(--coral); }
     .btn.ghost {
       color: var(--ink);
-      background: rgba(255, 250, 237, .62);
-      border: 1px solid rgba(45, 32, 23, .2);
+      background: rgba(255, 246, 224, .65);
+      border: 1px solid rgba(36, 23, 15, .25);
       box-shadow: none;
     }
 
     .toast {
       min-height: 22px;
-      color: var(--teal);
+      color: var(--teal-deep);
       font-size: 13px;
     }
 
-    .preview-wrap {
-      background:
-        linear-gradient(145deg, rgba(32, 21, 14, .88), rgba(84, 45, 27, .88)),
-        #2e1d13;
+    .stage {
       padding: 18px;
+      background:
+        linear-gradient(145deg, rgba(33, 21, 13, .92), rgba(88, 45, 28, .88)),
+        #2c1b11;
     }
 
-    .preview-head {
+    .stage-head {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 16px;
+      gap: 14px;
       align-items: center;
-      padding: 0 0 16px;
-      color: var(--paper-2);
+      padding-bottom: 14px;
+      color: var(--cream);
     }
 
-    .preview-head p { color: rgba(255, 244, 220, .72); }
+    .stage-head p { color: rgba(255, 240, 196, .72); }
 
-    .preview-tools {
+    .stage-tools {
       display: flex;
+      justify-content: end;
       gap: 8px;
       flex-wrap: wrap;
-      justify-content: end;
     }
 
-    .sheet {
+    .card {
       position: relative;
-      min-height: 850px;
-      border-radius: 8px;
-      padding: clamp(26px, 3.4vw, 54px);
+      width: min(100%, 960px);
+      margin: 0 auto;
+      aspect-ratio: 0.91 / 1;
+      min-height: 980px;
+      border-radius: 18px;
+      padding: 28px;
       background:
-        linear-gradient(90deg, rgba(45, 32, 23, .05) 1px, transparent 1px),
-        linear-gradient(rgba(45, 32, 23, .035) 1px, transparent 1px),
-        radial-gradient(circle at 18% 16%, rgba(39, 159, 186, .2), transparent 25%),
-        radial-gradient(circle at 78% 68%, rgba(186, 103, 92, .16), transparent 25%),
-        linear-gradient(160deg, #fff5dc, #f1d4a2 72%, #e2b46b);
-      background-size: 28px 28px, 28px 28px, auto, auto, auto;
+        linear-gradient(90deg, rgba(36, 23, 15, .05) 1px, transparent 1px),
+        linear-gradient(rgba(36, 23, 15, .045) 1px, transparent 1px),
+        radial-gradient(circle at 20% 18%, rgba(255, 246, 224, .36), transparent 22%),
+        linear-gradient(145deg, #f3ce88, #e8bd73 62%, #dca861);
+      background-size: 18px 18px, 18px 18px, auto, auto;
+      box-shadow: inset 0 0 0 2px var(--line), inset 0 0 0 11px rgba(36, 23, 15, .08), 0 22px 70px rgba(0,0,0,.34);
       overflow: hidden;
-      box-shadow: inset 0 0 0 1px rgba(45, 32, 23, .18), 0 18px 60px rgba(0, 0, 0, .28);
     }
 
-    .sheet::before, .sheet::after {
+    .card::before {
       content: "";
       position: absolute;
+      inset: 18px;
+      border: 2px solid var(--line);
+      border-radius: 9px;
       pointer-events: none;
-      border: 1px solid rgba(45, 32, 23, .22);
     }
 
-    .sheet::before { inset: 18px; }
-    .sheet::after { inset: 28px; border-color: rgba(183, 132, 56, .42); }
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(36, 23, 15, .12) 0 1px, transparent 2px),
+        radial-gradient(circle at 70% 80%, rgba(36, 23, 15, .12) 0 1px, transparent 2px);
+      background-size: 22px 26px, 34px 30px;
+      mix-blend-mode: multiply;
+      opacity: .28;
+      pointer-events: none;
+    }
 
-    .sheet-inner {
+    .card-inner {
       position: relative;
       z-index: 1;
+      height: 100%;
       display: grid;
-      gap: 26px;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 13px;
     }
 
-    .menu-brand {
+    .index-head {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 116px;
-      gap: 22px;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: start;
-      padding-bottom: 20px;
-      border-bottom: 2px solid rgba(45, 32, 23, .3);
+      gap: 14px;
     }
 
-    .menu-brand small {
+    .index-label {
+      display: inline-grid;
+      grid-template-columns: 72px auto;
+      align-items: center;
+      width: fit-content;
+      border: 2px solid var(--line);
+      background: rgba(255, 246, 224, .18);
+      box-shadow: inset 0 0 0 3px rgba(255, 246, 224, .18);
+    }
+
+    .icon-box {
+      display: grid;
+      place-items: center;
+      height: 58px;
+      border-right: 2px solid var(--line);
+      background: var(--rose);
+      font-size: 34px;
+    }
+
+    .index-label strong {
       display: block;
-      color: var(--teal);
-      font-size: 13px;
-      letter-spacing: .18em;
+      padding: 0 19px;
+      font-size: clamp(25px, 3vw, 34px);
       text-transform: uppercase;
-      margin-bottom: 8px;
+      letter-spacing: .02em;
     }
 
-    .menu-brand h2 {
+    .issue {
+      color: var(--brown);
+      font-weight: 700;
+      font-size: clamp(18px, 2vw, 26px);
+      letter-spacing: .04em;
+      padding-top: 10px;
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 40.5% minmax(0, 1fr);
+      gap: 20px;
+      min-height: 0;
+    }
+
+    .art-frame {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .drink-art {
+      position: relative;
+      min-height: 520px;
+      border: 3px solid var(--line);
+      background:
+        linear-gradient(var(--teal), var(--teal) 76%, var(--coral) 76%),
+        #0b767c;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 4px rgba(255, 246, 224, .16);
+    }
+
+    .drink-art img {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: saturate(1.08) contrast(1.05);
+    }
+
+    .drink-art.has-image .default-illustration { display: none; }
+    .drink-art.has-image img { display: block; }
+
+    .star {
+      position: absolute;
+      color: #f6d36f;
+      font-size: 38px;
+      line-height: 1;
+      text-shadow: 0 1px rgba(36, 23, 15, .4);
+    }
+
+    .star.a { top: 46px; left: 55px; }
+    .star.b { top: 270px; left: 42px; }
+    .star.c { top: 305px; right: 42px; }
+
+    .default-illustration {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .glass {
+      position: relative;
+      width: 48%;
+      min-width: 150px;
+      max-width: 230px;
+      height: 72%;
+      border: 4px solid rgba(255, 239, 201, .95);
+      border-top-width: 8px;
+      border-radius: 28px 28px 16px 16px;
+      background:
+        linear-gradient(rgba(255,255,255,.46), rgba(255,255,255,0) 20%),
+        linear-gradient(90deg, rgba(255,255,255,.22), transparent 24%, transparent 74%, rgba(255,255,255,.24)),
+        linear-gradient(#f1a176, #de745d 68%, #c95752);
+      box-shadow: 0 8px 0 rgba(36, 23, 15, .18), inset 0 0 0 2px rgba(36, 23, 15, .35);
+      transform: perspective(360px) rotateX(-4deg);
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 36px 18px auto;
+      height: 120px;
+      background:
+        radial-gradient(circle, rgba(255,255,255,.72) 0 8px, transparent 9px),
+        radial-gradient(circle, rgba(255,255,255,.6) 0 6px, transparent 7px);
+      background-size: 42px 34px, 36px 30px;
+      opacity: .75;
+    }
+
+    .garnish {
+      position: absolute;
+      right: -48px;
+      top: -24px;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 5px solid #f4d492;
+      background:
+        conic-gradient(from 12deg, #ef755e 0 18deg, #ffd09b 18deg 24deg, #ef755e 24deg 42deg, #ffd09b 42deg 48deg, #ef755e 48deg 72deg, #ffd09b 72deg 80deg, #ef755e 80deg 104deg, #ffd09b 104deg 112deg, #ef755e 112deg 140deg, #ffd09b 140deg 148deg, #ef755e 148deg 180deg, transparent 180deg),
+        #f6b679;
+      box-shadow: inset 0 0 0 2px rgba(36,23,15,.28);
+    }
+
+    .ingredients {
+      border: 2px solid var(--line);
+      padding: 12px 14px 11px;
+      background: rgba(255, 246, 224, .14);
+    }
+
+    .stripe-title {
+      display: inline-block;
+      margin: -25px 0 8px -2px;
+      padding: 1px 14px 3px;
+      background: linear-gradient(90deg, var(--teal), rgba(11,118,124,.72));
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      box-shadow: 0 2px rgba(36,23,15,.16);
+    }
+
+    .stripe-title.coral { background: linear-gradient(90deg, var(--rose), rgba(196,93,80,.7)); }
+    .stripe-title.green { background: linear-gradient(90deg, #7a9d4b, rgba(122,157,75,.7)); }
+
+    .ingredient-list, .steps-list {
+      display: grid;
+      gap: 7px;
       margin: 0;
-      font-size: clamp(38px, 5.2vw, 78px);
-      line-height: .92;
-      letter-spacing: 0;
-    }
-
-    .menu-brand p {
-      margin: 14px 0 0;
-      width: min(560px, 100%);
-      color: var(--muted);
-      line-height: 1.55;
+      padding: 0;
+      list-style: none;
       font-size: 16px;
     }
 
-    .seal {
-      width: 116px;
-      aspect-ratio: 1;
-      border: 2px solid rgba(45, 32, 23, .46);
-      border-radius: 50%;
+    .ingredient-list li {
       display: grid;
-      place-items: center;
-      text-align: center;
-      color: var(--ink);
-      background: rgba(255, 250, 237, .38);
-      transform: rotate(5deg);
-      font-size: 12px;
+      grid-template-columns: 23px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: baseline;
+      border-bottom: 1px dashed rgba(36,23,15,.42);
+      padding-bottom: 3px;
+    }
+
+    .details {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .title-area {
+      border-bottom: 2px solid rgba(196, 93, 80, .65);
+      padding-bottom: 7px;
+    }
+
+    .title-area h2 {
+      margin: 0;
+      font-size: clamp(58px, 8vw, 112px);
+      line-height: .88;
       letter-spacing: .08em;
       text-transform: uppercase;
     }
 
-    .menu-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 230px;
-      gap: 26px;
-      align-items: start;
-    }
-
-    .menu-list {
-      display: grid;
-      gap: 16px;
-    }
-
-    .drink {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(45, 32, 23, .19);
-    }
-
-    .drink h3 {
-      margin: 0;
-      font-size: clamp(20px, 2.2vw, 30px);
+    .tagline {
+      margin: 4px 0 0;
+      color: var(--teal);
+      font-size: clamp(22px, 3.2vw, 40px);
+      font-style: italic;
       line-height: 1.05;
     }
 
-    .drink .meta {
-      margin: 5px 0 0;
-      color: var(--teal);
-      font-size: 13px;
-      letter-spacing: .07em;
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 2px solid var(--line);
+    }
+
+    .info-cell {
+      min-height: 78px;
+      padding: 10px 12px;
+      border-right: 1px dashed rgba(36,23,15,.38);
+      border-bottom: 1px dashed rgba(36,23,15,.38);
+      background: rgba(255, 246, 224, .1);
+    }
+
+    .info-cell:nth-child(2n) { border-right: 0; }
+    .info-cell:nth-last-child(-n+2) { border-bottom: 0; }
+
+    .info-cell b {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--brown);
+      font-size: 14px;
       text-transform: uppercase;
     }
 
-    .drink .copy {
-      margin: 7px 0 0;
-      color: var(--muted);
-      line-height: 1.48;
-      font-size: 15px;
+    .info-cell span {
+      font-size: 19px;
+      line-height: 1.25;
     }
 
-    .price {
-      min-width: 54px;
-      text-align: right;
+    .difficulty {
       color: var(--coral);
-      font-weight: 700;
-      font-size: 20px;
-    }
-
-    .aside-card {
-      display: grid;
-      gap: 14px;
-      padding: 14px;
-      border: 1px solid rgba(45, 32, 23, .18);
-      border-radius: 8px;
-      background: rgba(255, 250, 237, .42);
-    }
-
-    .feature-img {
-      width: 100%;
-      aspect-ratio: 1 / 1.2;
-      object-fit: cover;
-      object-position: center top;
-      border-radius: 7px;
-      border: 1px solid rgba(45, 32, 23, .18);
-      background: rgba(255, 255, 255, .42);
-    }
-
-    .aside-card h3 {
-      margin: 0;
       font-size: 24px;
-      line-height: 1.05;
+      letter-spacing: .08em;
     }
 
-    .aside-card p {
-      margin: 0;
-      color: var(--muted);
+    .about {
+      border: 2px solid var(--line);
+      padding: 13px 15px 12px;
+      background: rgba(255, 246, 224, .13);
+      font-size: 17px;
       line-height: 1.45;
+    }
+
+    .lower {
+      display: grid;
+      grid-template-columns: 43% minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .steps, .notes, .notebook {
+      border: 2px solid var(--line);
+      padding: 12px 14px;
+      background: rgba(255, 246, 224, .12);
+    }
+
+    .steps-list li {
+      display: grid;
+      grid-template-columns: 25px minmax(0, 1fr) 70px;
+      gap: 8px;
+      align-items: baseline;
+      border-bottom: 1px dashed rgba(36,23,15,.4);
+      padding-bottom: 4px;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      background: var(--teal);
+      color: var(--cream);
+      font-weight: 700;
       font-size: 14px;
     }
 
-    .qr-box {
+    .note-list {
+      margin: 0 0 0 20px;
+      padding: 0;
+      line-height: 1.5;
+      font-size: 16px;
+    }
+
+    .notebook {
+      min-height: 114px;
+      font-size: clamp(22px, 3vw, 34px);
+      line-height: 1.05;
+      font-style: italic;
+    }
+
+    .unlock {
       display: grid;
-      grid-template-columns: 72px 1fr;
-      gap: 12px;
+      grid-template-columns: 135px minmax(0, 1fr);
+      gap: 18px;
       align-items: center;
-      padding-top: 12px;
-      border-top: 1px solid rgba(45, 32, 23, .18);
+      border: 2px solid var(--line);
+      padding: 8px 14px;
+      font-size: 18px;
+      background: rgba(255, 246, 224, .1);
     }
 
-    .qr {
-      width: 72px;
-      aspect-ratio: 1;
-      border: 1px solid rgba(45, 32, 23, .45);
-      background:
-        linear-gradient(90deg, var(--ink) 10px, transparent 10px 18px, var(--ink) 18px 28px, transparent 28px),
-        linear-gradient(var(--ink) 10px, transparent 10px 18px, var(--ink) 18px 28px, transparent 28px),
-        #fff8e7;
-      background-size: 36px 36px;
-    }
-
-    .footer-note {
-      display: flex;
-      justify-content: space-between;
-      gap: 14px;
-      padding-top: 14px;
-      border-top: 2px solid rgba(45, 32, 23, .24);
-      color: rgba(45, 32, 23, .68);
-      font-size: 13px;
+    .unlock strong {
+      font-size: 24px;
       text-transform: uppercase;
-      letter-spacing: .08em;
+      letter-spacing: .03em;
     }
 
-    @media (max-width: 1060px) {
-      .workspace, .topbar {
+    @media (max-width: 1160px) {
+      .top, .workspace { grid-template-columns: 1fr; }
+      .stage-head { grid-template-columns: 1fr; }
+      .stage-tools { justify-content: start; }
+      .card { min-height: 900px; }
+    }
+
+    @media (max-width: 780px) {
+      .shell { padding: 13px; }
+      .two, .actions, .main-grid, .lower, .info-grid, .unlock {
         grid-template-columns: 1fr;
       }
 
-      .preview-tools {
-        justify-content: start;
-      }
-    }
-
-    @media (max-width: 720px) {
-      .shell {
-        padding: 14px;
-      }
-
-      .two-col, .actions, .menu-brand, .menu-layout {
-        grid-template-columns: 1fr;
-      }
-
-      .sheet {
+      .card {
+        aspect-ratio: auto;
         min-height: auto;
-        padding: 28px 22px;
+        padding: 22px;
       }
 
-      .sheet::before { inset: 10px; }
-      .sheet::after { inset: 16px; }
-
-      .seal {
-        width: 92px;
-      }
+      .card::before { inset: 12px; }
+      .index-head { grid-template-columns: 1fr; }
+      .issue { padding-top: 0; }
+      .drink-art { min-height: 360px; }
+      .title-area h2 { font-size: clamp(44px, 16vw, 70px); }
+      .steps-list li { grid-template-columns: 25px minmax(0, 1fr); }
+      .steps-list li span:last-child { display: none; }
     }
 
     @media print {
-      body {
-        background: #fff;
-      }
-
-      .topbar, .panel, .preview-head {
-        display: none;
-      }
-
-      .shell {
-        padding: 0;
-        width: 100%;
-      }
-
-      .workspace {
-        display: block;
-      }
-
-      .preview-wrap {
-        border: 0;
-        padding: 0;
-        box-shadow: none;
-        background: #fff;
-      }
-
-      .sheet {
+      body { background: #fff; }
+      .top, .panel, .stage-head { display: none; }
+      .shell { padding: 0; width: 100%; }
+      .workspace { display: block; }
+      .stage { padding: 0; border: 0; box-shadow: none; background: #fff; }
+      .card {
         width: 210mm;
         min-height: 297mm;
         border-radius: 0;
@@ -583,128 +732,210 @@
 </head>
 <body>
   <main class="shell">
-    <section class="topbar">
+    <section class="top">
       <div>
-        <p class="eyebrow">Route A Demo · Menu Refine Studio</p>
-        <h1>酒单优化工作台</h1>
-        <p>上传旧酒单，整理酒款信息，用当前手绘复古风格生成一版更适合展示、打印和线上菜单的新版酒单。</p>
+        <p class="eyebrow">Cocktail Index Generator · Route A</p>
+        <h1>鸡尾酒图鉴酒单生成器</h1>
+        <p>输入酒的名字和配方，上传参考图片，系统会结合内置常见鸡尾酒资料补全风味、杯型、步骤与说明，并生成你之前确定的复古图鉴风格酒单页。</p>
       </div>
-      <div class="status-pill"><i class="status-dot"></i>当前风格：手绘复古酒单</div>
+      <div class="style-pill"><i></i>当前风格：Cocktail Index 图鉴卡</div>
     </section>
 
     <section class="workspace">
       <aside class="panel">
         <div class="panel-head">
-          <h2>制作流程</h2>
-          <p>现在是 demo 版：上传图片用于参考，酒款内容可手动校对；后续可以接入自动识别、更多风格和线上链接。</p>
+          <h2>生成信息</h2>
+          <p>demo 版先用常见鸡尾酒资料库做补全；真实产品里可接入联网资料、OCR 和图片生成模型。</p>
         </div>
 
         <div class="controls">
-          <div class="step">
-            <div class="step-title">1. 上传旧酒单 <span>Reference</span></div>
+          <div class="block">
+            <div class="block-title">1. 酒名和配方 <span>Input</span></div>
+            <label>酒名
+              <input id="drinkName" type="text" value="Paloma" />
+            </label>
+            <label>配方 / 做法
+              <textarea id="recipeInput">Tequila 50 ml
+Grapefruit Soda 100 ml
+Lime Juice 15 ml
+Salt rim optional
+Ice</textarea>
+            </label>
+          </div>
+
+          <div class="block">
+            <div class="block-title">2. 参考图片 <span>Image</span></div>
             <div class="upload-box">
               <div class="file-row">
-                <input id="menuUpload" type="file" accept="image/*" />
-                <button class="btn ghost" id="clearUpload" type="button">清除图片</button>
+                <input id="imageUpload" type="file" accept="image/*" />
+                <button class="btn ghost" id="clearImage" type="button">清除图片</button>
               </div>
-              <img id="uploadPreview" class="upload-preview" alt="上传的旧酒单预览" />
-              <p class="step-note">图片会保留在你的浏览器里，用来辅助对照，不会上传到服务器。</p>
+              <img id="uploadPreview" class="upload-preview" alt="用户上传的酒款参考图" />
+              <p class="help">上传图片后会显示在左侧插画区；没有图片时使用当前风格的默认插画占位。</p>
             </div>
           </div>
 
-          <div class="step">
-            <div class="step-title">2. 店铺信息 <span>Brand</span></div>
-            <label>店名
-              <input id="brandName" type="text" value="Mercury Bar" />
-            </label>
-            <div class="two-col">
-              <label>副标题
-                <input id="subtitle" type="text" value="Seasonal Cocktail Archive" />
-              </label>
-              <label>页脚标语
-                <input id="footerLine" type="text" value="Hand-drawn drinks · Fresh citrus · Low light" />
-              </label>
-            </div>
-            <label>菜单说明
-              <input id="menuIntro" type="text" value="A concise house list rebuilt from the original menu, with clearer flavor notes and stronger visual identity." />
-            </label>
-          </div>
-
-          <div class="step">
-            <div class="step-title">3. 酒款内容 <span>Items</span></div>
-            <label>每行一杯酒，格式：酒名 | 基酒/类型 | 风味描述 | 价格
-              <textarea id="menuItems">Blue Orchid | Gin, blue citrus, dried lily | 清亮蓝色酒体，带有柑橘、花香和轻微草本感。 | 78
-Velvet Negroni | Gin, Campari, sweet vermouth | 苦甜平衡，橙皮香气更突出，适合餐前饮用。 | 82
-Pearl Martini | Vodka, dry vermouth, mineral brine | 冷冽、干净、带一点海盐矿物感。 | 88
-Night Jasmine | Rum, jasmine tea, lime | 茉莉茶香、青柠酸度和朗姆甜感组合。 | 76</textarea>
-            </label>
-            <p class="step-note">这一步对应“把原酒单变成可编辑数据”。真实产品里这里会由上传图片自动识别，再让用户确认。</p>
-          </div>
-
-          <div class="step">
-            <div class="step-title">4. 选择风格 <span>Style</span></div>
-            <div class="style-card">
-              <img src="blue_orchid_menu_card.png" alt="手绘复古酒单风格参考图" />
+          <div class="block">
+            <div class="block-title">当前风格 <span>Style</span></div>
+            <div class="style-ref">
+              <img src="style_reference_paloma.webp" alt="Cocktail Index 图鉴卡风格样张" />
               <div>
-                <strong>手绘复古酒单</strong>
-                <p>水彩酒体、纸张纹理、档案卡片感，适合鸡尾酒吧、咖啡酒馆、主题餐厅。</p>
+                <strong>Cocktail Index 图鉴卡</strong>
+                <p>复古纸张、粗线框、左侧酒款插画、右侧资料格，下方包含 ingredients、how to make、taste notes 和 unlock hint。</p>
               </div>
             </div>
+          </div>
+
+          <div class="block">
+            <div class="block-title">3. 可选细节 <span>Refine</span></div>
+            <div class="two">
+              <label>编号
+                <input id="issueNo" type="text" value="NO. 011" />
+              </label>
+              <label>难度 1-5
+                <input id="difficulty" type="text" value="1" />
+              </label>
+            </div>
+            <div class="two">
+              <label>分类
+                <input id="category" type="text" placeholder="自动补全" />
+              </label>
+              <label>杯型
+                <input id="glassType" type="text" placeholder="自动补全" />
+              </label>
+            </div>
+            <div class="two">
+              <label>基酒
+                <input id="baseSpirit" type="text" placeholder="自动补全" />
+              </label>
+              <label>装饰
+                <input id="garnish" type="text" placeholder="自动补全" />
+              </label>
+            </div>
+            <label>一句话风格描述
+              <input id="tagline" type="text" placeholder="自动补全，例如 Crisp. Grapefruit. Brightly relaxed." />
+            </label>
           </div>
 
           <div class="actions">
-            <button class="btn primary" id="generateBtn" type="button">生成优化酒单</button>
+            <button class="btn primary" id="generateBtn" type="button">生成图鉴酒单</button>
             <button class="btn secondary" id="printBtn" type="button">打印 / 存 PDF</button>
-            <button class="btn ghost" id="copyBtn" type="button">复制菜单文案</button>
-            <button class="btn ghost" id="sampleBtn" type="button">恢复示例</button>
+            <button class="btn ghost" id="copyBtn" type="button">复制文案</button>
+            <button class="btn ghost" id="sampleBtn" type="button">恢复 Paloma 示例</button>
           </div>
           <div class="toast" id="toast" aria-live="polite"></div>
         </div>
       </aside>
 
-      <section class="preview-wrap">
-        <div class="preview-head">
+      <section class="stage">
+        <div class="stage-head">
           <div>
-            <h2>优化后酒单预览</h2>
-            <p>这是面向顾客的展示版，可用于打印、截图或后续生成线上菜单。</p>
+            <h2>生成结果</h2>
+            <p>版式参照上传的 Paloma 图鉴：左侧酒款插画，右侧资料卡，下方配方、步骤、风味笔记和解锁提示。</p>
           </div>
-          <div class="preview-tools">
-            <button class="btn ghost" id="compactBtn" type="button">紧凑排版</button>
-            <button class="btn ghost" id="classicBtn" type="button">经典排版</button>
+          <div class="stage-tools">
+            <button class="btn ghost" id="fitBtn" type="button">适配屏幕</button>
+            <button class="btn ghost" id="posterBtn" type="button">海报比例</button>
           </div>
         </div>
 
-        <article class="sheet" id="menuSheet">
-          <div class="sheet-inner">
-            <header class="menu-brand">
-              <div>
-                <small id="previewSubtitle">Seasonal Cocktail Archive</small>
-                <h2 id="previewBrand">Mercury Bar</h2>
-                <p id="previewIntro">A concise house list rebuilt from the original menu, with clearer flavor notes and stronger visual identity.</p>
+        <article class="card" id="card">
+          <div class="card-inner">
+            <header class="index-head">
+              <div class="index-label">
+                <div class="icon-box">◥</div>
+                <strong>Cocktail Index</strong>
               </div>
-              <div class="seal">Archive<br />Menu<br />No. 01</div>
+              <div class="issue" id="previewIssue">NO. 011</div>
             </header>
 
-            <div class="menu-layout">
-              <div class="menu-list" id="previewItems"></div>
-
-              <aside class="aside-card">
-                <img class="feature-img" src="blue_orchid_menu_card.png" alt="主推鸡尾酒插画" />
-                <div>
-                  <h3 id="featureName">Blue Orchid</h3>
-                  <p id="featureCopy">今日主推：清亮蓝色酒体，带有柑橘、花香和轻微草本感。</p>
+            <section class="main-grid">
+              <div class="art-frame">
+                <div class="drink-art" id="drinkArt">
+                  <span class="star a">✶</span>
+                  <span class="star b">✦</span>
+                  <span class="star c">✶</span>
+                  <img id="drinkImage" alt="酒款参考图" />
+                  <div class="default-illustration">
+                    <div class="glass"><div class="garnish"></div></div>
+                  </div>
                 </div>
-                <div class="qr-box">
-                  <div class="qr" aria-hidden="true"></div>
-                  <p>扫码查看完整线上酒单、过敏原信息与当季推荐。</p>
-                </div>
-              </aside>
-            </div>
 
-            <footer class="footer-note">
-              <span id="previewFooter">Hand-drawn drinks · Fresh citrus · Low light</span>
-              <span>Generated Demo</span>
-            </footer>
+                <div class="ingredients">
+                  <div class="stripe-title">Ingredients</div>
+                  <ul class="ingredient-list" id="ingredientsList"></ul>
+                </div>
+              </div>
+
+              <div class="details">
+                <div class="title-area">
+                  <h2 id="previewName">Paloma</h2>
+                  <p class="tagline" id="previewTagline">Crisp. Grapefruit. Brightly relaxed.</p>
+                </div>
+
+                <div class="info-grid">
+                  <div class="info-cell">
+                    <b>Category</b>
+                    <span id="previewCategory">Highball / Refreshing</span>
+                  </div>
+                  <div class="info-cell">
+                    <b>Glass</b>
+                    <span id="previewGlass">Highball Glass</span>
+                  </div>
+                  <div class="info-cell">
+                    <b>Base Spirit</b>
+                    <span id="previewBase">Tequila</span>
+                  </div>
+                  <div class="info-cell">
+                    <b>Taste</b>
+                    <span id="previewTaste">Citrusy / Bitter / Sparkling ●</span>
+                  </div>
+                  <div class="info-cell">
+                    <b>Modifier</b>
+                    <span id="previewModifier">Grapefruit Soda + Lime Juice</span>
+                  </div>
+                  <div class="info-cell">
+                    <b>Difficulty</b>
+                    <span class="difficulty" id="previewDifficulty">★☆☆☆☆</span>
+                  </div>
+                  <div class="info-cell">
+                    <b>Garnish</b>
+                    <span id="previewGarnish">Grapefruit Wedge</span>
+                  </div>
+                  <div class="info-cell">
+                    <b>Serve</b>
+                    <span id="previewServe">Built over ice</span>
+                  </div>
+                </div>
+
+                <div class="about">
+                  <div class="stripe-title">About</div>
+                  <div id="previewAbout">The Paloma turns tequila into something breezy and effortless. Grapefruit, lime, and sparkle keep it light, refreshing, and just bitter enough to feel grown-up.</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="lower">
+              <div class="notes">
+                <div class="stripe-title coral">Taste Notes</div>
+                <ul class="note-list" id="tasteNotes"></ul>
+              </div>
+
+              <div class="steps">
+                <div class="stripe-title coral">How To Make</div>
+                <ol class="steps-list" id="stepsList"></ol>
+              </div>
+
+              <div class="notebook">
+                <div class="stripe-title green">Note From The Notebook</div>
+                <div id="notebookNote">Some drinks feel like fresh air in a glass.</div>
+              </div>
+
+              <div class="unlock">
+                <strong>Unlock Hint</strong>
+                <span id="unlockHint">Try combining Tequila + Grapefruit Soda + Lime Juice.</span>
+              </div>
+            </section>
           </div>
         </article>
       </section>
@@ -712,160 +943,345 @@ Night Jasmine | Rum, jasmine tea, lime | 茉莉茶香、青柠酸度和朗姆甜
   </main>
 
   <script>
-    const defaults = {
-      brandName: "Mercury Bar",
-      subtitle: "Seasonal Cocktail Archive",
-      footerLine: "Hand-drawn drinks · Fresh citrus · Low light",
-      menuIntro: "A concise house list rebuilt from the original menu, with clearer flavor notes and stronger visual identity.",
-      menuItems: `Blue Orchid | Gin, blue citrus, dried lily | 清亮蓝色酒体，带有柑橘、花香和轻微草本感。 | 78
-Velvet Negroni | Gin, Campari, sweet vermouth | 苦甜平衡，橙皮香气更突出，适合餐前饮用。 | 82
-Pearl Martini | Vodka, dry vermouth, mineral brine | 冷冽、干净、带一点海盐矿物感。 | 88
-Night Jasmine | Rum, jasmine tea, lime | 茉莉茶香、青柠酸度和朗姆甜感组合。 | 76`
+    const publicCocktailData = {
+      paloma: {
+        category: "Highball / Refreshing",
+        glass: "Highball Glass",
+        base: "Tequila",
+        taste: "Citrusy / Bitter / Sparkling ●",
+        modifier: "Grapefruit Soda + Lime Juice",
+        garnish: "Grapefruit Wedge",
+        serve: "Built over ice",
+        tagline: "Crisp. Grapefruit. Brightly relaxed.",
+        about: "The Paloma turns tequila into something breezy and effortless. Grapefruit, lime, and sparkle keep it light, refreshing, and just bitter enough to feel grown-up.",
+        notes: ["First note: fresh citrus lift.", "Middle note: soft grapefruit bitterness.", "Aftertaste: cool, clean, and sparkling."],
+        notebook: "Some drinks feel like fresh air in a glass.",
+        steps: ["Fill a highball glass with ice.", "Add the tequila and lime juice.", "Top with chilled grapefruit soda.", "Stir gently.", "Garnish with a grapefruit wedge.", "Add a light salt rim if desired."]
+      },
+      negroni: {
+        category: "Aperitif / Bitter",
+        glass: "Rocks Glass",
+        base: "Gin",
+        taste: "Bitter / Herbal / Orange ●",
+        modifier: "Campari + Sweet Vermouth",
+        garnish: "Orange Peel",
+        serve: "Stirred over ice",
+        tagline: "Bitter. Orange. Velvet dusk.",
+        about: "A Negroni is equal-parts discipline with a bright orange edge. It is bitter, aromatic, and built for slow first sips before dinner.",
+        notes: ["First note: orange oil and herbs.", "Middle note: firm bittersweet body.", "Aftertaste: dry, resinous, and warm."],
+        notebook: "A small red room, a heavy glass, and time slowing down.",
+        steps: ["Add gin, Campari, and sweet vermouth to a mixing glass.", "Fill with ice.", "Stir until well chilled.", "Strain into a rocks glass over fresh ice.", "Express orange peel over the drink.", "Garnish with the peel."]
+      },
+      martini: {
+        category: "Classic / Spirit-forward",
+        glass: "Coupe or Martini Glass",
+        base: "Gin or Vodka",
+        taste: "Dry / Cold / Mineral ●",
+        modifier: "Dry Vermouth",
+        garnish: "Olive or Lemon Twist",
+        serve: "Stirred and strained",
+        tagline: "Cold. Dry. Razor clean.",
+        about: "The Martini is a study in restraint: cold spirit, a measured trace of vermouth, and a garnish that changes the whole mood.",
+        notes: ["First note: icy aromatic lift.", "Middle note: dry botanical body.", "Aftertaste: clean, mineral, and long."],
+        notebook: "The quietest drink in the room often has the sharpest suit.",
+        steps: ["Chill the glass.", "Add spirit and dry vermouth to a mixing glass.", "Fill with ice.", "Stir until very cold.", "Strain into the chilled glass.", "Garnish with olive or lemon twist."]
+      },
+      margarita: {
+        category: "Sour / Refreshing",
+        glass: "Coupe or Rocks Glass",
+        base: "Tequila",
+        taste: "Citrus / Salt / Bright ●",
+        modifier: "Lime Juice + Orange Liqueur",
+        garnish: "Salt Rim + Lime Wheel",
+        serve: "Shaken",
+        tagline: "Sharp. Salted. Sunlit.",
+        about: "A Margarita balances tequila's green bite with lime acidity, orange sweetness, and a salt rim that keeps every sip alert.",
+        notes: ["First note: bright lime snap.", "Middle note: agave and orange.", "Aftertaste: salted, crisp, and lively."],
+        notebook: "A good rim is not decoration; it is part of the drink.",
+        steps: ["Rim the glass with salt if desired.", "Add tequila, lime juice, and orange liqueur to a shaker.", "Fill with ice.", "Shake hard until chilled.", "Strain into the prepared glass.", "Garnish with lime."]
+      },
+      mojito: {
+        category: "Highball / Muddled",
+        glass: "Highball Glass",
+        base: "White Rum",
+        taste: "Mint / Lime / Sparkling ●",
+        modifier: "Mint + Lime + Soda",
+        garnish: "Mint Sprig",
+        serve: "Built and churned",
+        tagline: "Minty. Lime. Garden cool.",
+        about: "The Mojito is fresh mint, lime, white rum, and soda in a tall glass. It should feel bright, cold, and lightly sweet rather than heavy.",
+        notes: ["First note: crushed mint aroma.", "Middle note: lime and cane sugar.", "Aftertaste: cool, grassy, and sparkling."],
+        notebook: "Fresh mint makes the drink breathe.",
+        steps: ["Gently muddle mint with sugar and lime.", "Add rum.", "Fill the glass with crushed ice.", "Churn to mix.", "Top with soda water.", "Garnish with a mint sprig."]
+      },
+      "old fashioned": {
+        category: "Classic / Spirit-forward",
+        glass: "Rocks Glass",
+        base: "Whiskey",
+        taste: "Oak / Spice / Bitters ●",
+        modifier: "Sugar + Aromatic Bitters",
+        garnish: "Orange Peel",
+        serve: "Built over ice",
+        tagline: "Oak. Bitters. Slow fire.",
+        about: "The Old Fashioned is whiskey softened by sugar and sharpened by bitters. It is simple, direct, and built around the quality of the base spirit.",
+        notes: ["First note: orange oil and spice.", "Middle note: oak, vanilla, and grain.", "Aftertaste: warm, dry, and bittered."],
+        notebook: "Nothing hides, so every detail matters.",
+        steps: ["Add sugar and bitters to a rocks glass.", "Add a small splash of water and dissolve.", "Add whiskey.", "Fill with one large ice cube.", "Stir until chilled.", "Express and add orange peel."]
+      }
     };
 
+    const fallback = {
+      category: "Signature / House",
+      glass: "Recommended Glass",
+      base: "Base Spirit",
+      taste: "Balanced / Aromatic / Fresh ●",
+      modifier: "Recipe modifiers",
+      garnish: "Chef's choice",
+      serve: "Serve chilled",
+      tagline: "Balanced. Fresh. Carefully built.",
+      about: "This cocktail is rebuilt as a clear index page: the structure makes the base, modifiers, flavor direction, and serving ritual easy to understand at a glance.",
+      notes: ["First note: lifted aroma.", "Middle note: balanced sweetness and acidity.", "Aftertaste: clean, memorable finish."],
+      notebook: "Every recipe becomes easier to remember when it has a story.",
+      steps: ["Prepare the glass and ice.", "Measure the listed ingredients.", "Build, stir, or shake according to the recipe.", "Adjust dilution and balance.", "Garnish cleanly.", "Serve immediately."]
+    };
+
+    const defaultRecipe = `Tequila 50 ml
+Grapefruit Soda 100 ml
+Lime Juice 15 ml
+Salt rim optional
+Ice`;
+
     const fields = {
-      brandName: document.getElementById("brandName"),
-      subtitle: document.getElementById("subtitle"),
-      footerLine: document.getElementById("footerLine"),
-      menuIntro: document.getElementById("menuIntro"),
-      menuItems: document.getElementById("menuItems")
+      name: document.getElementById("drinkName"),
+      recipe: document.getElementById("recipeInput"),
+      issue: document.getElementById("issueNo"),
+      difficulty: document.getElementById("difficulty"),
+      category: document.getElementById("category"),
+      glass: document.getElementById("glassType"),
+      base: document.getElementById("baseSpirit"),
+      garnish: document.getElementById("garnish"),
+      tagline: document.getElementById("tagline")
     };
 
     const preview = {
-      brand: document.getElementById("previewBrand"),
-      subtitle: document.getElementById("previewSubtitle"),
-      intro: document.getElementById("previewIntro"),
-      footer: document.getElementById("previewFooter"),
-      items: document.getElementById("previewItems"),
-      featureName: document.getElementById("featureName"),
-      featureCopy: document.getElementById("featureCopy")
+      issue: document.getElementById("previewIssue"),
+      name: document.getElementById("previewName"),
+      tagline: document.getElementById("previewTagline"),
+      category: document.getElementById("previewCategory"),
+      glass: document.getElementById("previewGlass"),
+      base: document.getElementById("previewBase"),
+      taste: document.getElementById("previewTaste"),
+      modifier: document.getElementById("previewModifier"),
+      difficulty: document.getElementById("previewDifficulty"),
+      garnish: document.getElementById("previewGarnish"),
+      serve: document.getElementById("previewServe"),
+      about: document.getElementById("previewAbout"),
+      ingredients: document.getElementById("ingredientsList"),
+      steps: document.getElementById("stepsList"),
+      notes: document.getElementById("tasteNotes"),
+      notebook: document.getElementById("notebookNote"),
+      unlock: document.getElementById("unlockHint")
     };
 
-    const toast = document.getElementById("toast");
-    const upload = document.getElementById("menuUpload");
+    const imageUpload = document.getElementById("imageUpload");
     const uploadPreview = document.getElementById("uploadPreview");
-    const sheet = document.getElementById("menuSheet");
+    const drinkImage = document.getElementById("drinkImage");
+    const drinkArt = document.getElementById("drinkArt");
+    const card = document.getElementById("card");
+    const toast = document.getElementById("toast");
 
-    function parseItems(text) {
+    function normalizeName(name) {
+      return name.trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function titleCase(value) {
+      return value
+        .trim()
+        .split(/\s+/)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .join(" ");
+    }
+
+    function parseRecipe(text) {
       return text
         .split(/\n+/)
         .map(line => line.trim())
         .filter(Boolean)
-        .map((line, index) => {
-          const parts = line.split("|").map(part => part.trim());
-          return {
-            name: parts[0] || `Drink ${index + 1}`,
-            base: parts[1] || "House cocktail",
-            copy: parts[2] || "口感清晰，层次更适合新版酒单展示。",
-            price: parts[3] || ""
-          };
+        .map(line => {
+          const amountMatch = line.match(/(.+?)\s+((?:\d+(?:\.\d+)?|optional|enough|dash|splash|top)\s*(?:ml|oz|dash|dashes|piece|pieces|rim|to taste|optional)?)/i);
+          if (!amountMatch) return { name: line, amount: "" };
+          return { name: amountMatch[1].trim(), amount: amountMatch[2].trim() };
         });
+    }
+
+    function inferFromRecipe(items) {
+      const names = items.map(item => item.name.toLowerCase()).join(" ");
+      const spirits = ["tequila", "gin", "vodka", "rum", "whiskey", "bourbon", "rye", "mezcal", "brandy"];
+      const base = spirits.find(spirit => names.includes(spirit));
+      const garnishItem = items.find(item => /wedge|peel|twist|mint|olive|cherry|rim/i.test(item.name));
+      const modifiers = items
+        .filter(item => !base || !item.name.toLowerCase().includes(base))
+        .filter(item => !/ice|wedge|peel|twist|mint sprig|olive|rim/i.test(item.name))
+        .slice(0, 3)
+        .map(item => item.name);
+      return {
+        base: base ? titleCase(base) : fallback.base,
+        garnish: garnishItem ? titleCase(garnishItem.name) : fallback.garnish,
+        modifier: modifiers.length ? modifiers.join(" + ") : fallback.modifier
+      };
+    }
+
+    function stars(value) {
+      const level = Math.max(1, Math.min(5, Number.parseInt(value, 10) || 1));
+      return "★".repeat(level) + "☆".repeat(5 - level);
     }
 
     function showToast(message) {
       toast.textContent = message;
       window.clearTimeout(showToast.timer);
-      showToast.timer = window.setTimeout(() => {
-        toast.textContent = "";
-      }, 2600);
+      showToast.timer = window.setTimeout(() => { toast.textContent = ""; }, 2600);
     }
 
-    function renderMenu() {
-      const items = parseItems(fields.menuItems.value);
-      preview.brand.textContent = fields.brandName.value.trim() || defaults.brandName;
-      preview.subtitle.textContent = fields.subtitle.value.trim() || defaults.subtitle;
-      preview.intro.textContent = fields.menuIntro.value.trim() || defaults.menuIntro;
-      preview.footer.textContent = fields.footerLine.value.trim() || defaults.footerLine;
+    function renderList(target, items, renderer) {
+      target.innerHTML = "";
+      items.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = renderer(item, index);
+        target.appendChild(li);
+      });
+    }
 
-      preview.items.innerHTML = "";
-      items.forEach(item => {
-        const row = document.createElement("section");
-        row.className = "drink";
-        row.innerHTML = `
-          <div>
-            <h3></h3>
-            <p class="meta"></p>
-            <p class="copy"></p>
-          </div>
-          <div class="price"></div>
-        `;
-        row.querySelector("h3").textContent = item.name;
-        row.querySelector(".meta").textContent = item.base;
-        row.querySelector(".copy").textContent = item.copy;
-        row.querySelector(".price").textContent = item.price ? `¥${item.price}` : "";
-        preview.items.appendChild(row);
+    function generate() {
+      const rawName = fields.name.value.trim() || "Custom Cocktail";
+      const key = normalizeName(rawName);
+      const recipeItems = parseRecipe(fields.recipe.value || defaultRecipe);
+      const matched = publicCocktailData[key];
+      const known = matched || fallback;
+      const inferred = inferFromRecipe(recipeItems);
+      const category = fields.category.value.trim() || known.category;
+      const glass = fields.glass.value.trim() || known.glass;
+      const base = fields.base.value.trim() || (matched ? known.base : inferred.base);
+      const garnish = fields.garnish.value.trim() || (matched ? known.garnish : inferred.garnish);
+      const tagline = fields.tagline.value.trim() || known.tagline;
+      const modifier = matched ? known.modifier : inferred.modifier;
+
+      preview.issue.textContent = fields.issue.value.trim() || "NO. 001";
+      preview.name.textContent = rawName;
+      preview.tagline.textContent = tagline;
+      preview.category.textContent = category;
+      preview.glass.textContent = glass;
+      preview.base.textContent = base;
+      preview.taste.textContent = known.taste;
+      preview.modifier.textContent = modifier;
+      preview.difficulty.textContent = stars(fields.difficulty.value);
+      preview.garnish.textContent = garnish;
+      preview.serve.textContent = known.serve;
+      preview.about.textContent = known.about;
+      preview.notebook.textContent = known.notebook;
+      preview.unlock.textContent = `Try combining ${[base, modifier].filter(Boolean).join(" + ")}.`;
+
+      renderList(preview.ingredients, recipeItems, item => {
+        const icon = /ice/i.test(item.name) ? "▣" : /lime|lemon|grapefruit|orange/i.test(item.name) ? "◒" : /salt|sugar|syrup/i.test(item.name) ? "▱" : "▥";
+        return `<span>${icon}</span><span></span><strong></strong>`;
+      });
+      [...preview.ingredients.children].forEach((li, index) => {
+        li.children[1].textContent = recipeItems[index].name;
+        li.children[2].textContent = recipeItems[index].amount;
       });
 
-      const feature = items[0] || parseItems(defaults.menuItems)[0];
-      preview.featureName.textContent = feature.name;
-      preview.featureCopy.textContent = `今日主推：${feature.copy}`;
-      showToast(`已生成 ${items.length} 款酒的优化酒单。`);
+      renderList(preview.steps, known.steps, (_step, index) => `<span class="step-num">${index + 1}</span><span></span><span>-----</span>`);
+      [...preview.steps.children].forEach((li, index) => {
+        li.children[1].textContent = known.steps[index];
+      });
+
+      renderList(preview.notes, known.notes, () => `<span></span>`);
+      [...preview.notes.children].forEach((li, index) => {
+        li.textContent = known.notes[index];
+      });
+
+      showToast(matched ? "已结合内置公开资料生成图鉴酒单。" : "已按自定义配方生成图鉴酒单。");
     }
 
-    function copyMenuText() {
-      const items = parseItems(fields.menuItems.value);
-      const lines = [
-        fields.brandName.value.trim() || defaults.brandName,
-        fields.subtitle.value.trim() || defaults.subtitle,
-        "",
-        fields.menuIntro.value.trim() || defaults.menuIntro,
-        "",
-        ...items.map(item => `${item.name} - ${item.base} - ${item.copy}${item.price ? ` - ¥${item.price}` : ""}`)
-      ];
-      navigator.clipboard.writeText(lines.join("\n"))
-        .then(() => showToast("菜单文案已复制。"))
-        .catch(() => showToast("浏览器不允许复制，请手动选择文本。"));
-    }
-
-    upload.addEventListener("change", event => {
+    imageUpload.addEventListener("change", event => {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         uploadPreview.src = reader.result;
         uploadPreview.style.display = "block";
-        showToast("旧酒单图片已载入，可对照整理酒款。");
+        drinkImage.src = reader.result;
+        drinkArt.classList.add("has-image");
+        showToast("参考图片已放入图鉴插画区。");
       };
       reader.readAsDataURL(file);
     });
 
-    document.getElementById("clearUpload").addEventListener("click", () => {
-      upload.value = "";
+    document.getElementById("clearImage").addEventListener("click", () => {
+      imageUpload.value = "";
       uploadPreview.removeAttribute("src");
       uploadPreview.style.display = "none";
-      showToast("已清除旧酒单图片。");
+      drinkImage.removeAttribute("src");
+      drinkArt.classList.remove("has-image");
+      showToast("已清除参考图片。");
     });
 
-    document.getElementById("generateBtn").addEventListener("click", renderMenu);
+    document.getElementById("generateBtn").addEventListener("click", generate);
     document.getElementById("printBtn").addEventListener("click", () => window.print());
-    document.getElementById("copyBtn").addEventListener("click", copyMenuText);
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const text = [
+        preview.issue.textContent,
+        preview.name.textContent,
+        preview.tagline.textContent,
+        "",
+        `Category: ${preview.category.textContent}`,
+        `Glass: ${preview.glass.textContent}`,
+        `Base: ${preview.base.textContent}`,
+        `Taste: ${preview.taste.textContent}`,
+        "",
+        "Ingredients:",
+        ...[...preview.ingredients.children].map(li => `- ${li.children[1].textContent} ${li.children[2].textContent}`.trim()),
+        "",
+        "How to make:",
+        ...[...preview.steps.children].map((li, index) => `${index + 1}. ${li.children[1].textContent}`),
+        "",
+        preview.about.textContent
+      ].join("\n");
+      navigator.clipboard.writeText(text).then(() => showToast("图鉴文案已复制。")).catch(() => showToast("浏览器不允许复制，请手动选择文本。"));
+    });
+
     document.getElementById("sampleBtn").addEventListener("click", () => {
-      Object.entries(defaults).forEach(([key, value]) => {
-        fields[key].value = value;
-      });
-      renderMenu();
+      fields.name.value = "Paloma";
+      fields.recipe.value = defaultRecipe;
+      fields.issue.value = "NO. 011";
+      fields.difficulty.value = "1";
+      fields.category.value = "";
+      fields.glass.value = "";
+      fields.base.value = "";
+      fields.garnish.value = "";
+      fields.tagline.value = "";
+      generate();
     });
 
-    document.getElementById("compactBtn").addEventListener("click", () => {
-      sheet.style.minHeight = "720px";
-      sheet.style.padding = "32px";
-      showToast("已切换为紧凑排版。");
+    document.getElementById("fitBtn").addEventListener("click", () => {
+      card.style.aspectRatio = "auto";
+      card.style.minHeight = "900px";
+      showToast("已切换为屏幕适配显示。");
     });
 
-    document.getElementById("classicBtn").addEventListener("click", () => {
-      sheet.style.minHeight = "";
-      sheet.style.padding = "";
-      showToast("已切换为经典排版。");
+    document.getElementById("posterBtn").addEventListener("click", () => {
+      card.style.aspectRatio = "";
+      card.style.minHeight = "";
+      showToast("已切换为图鉴海报比例。");
     });
 
     Object.values(fields).forEach(field => {
       field.addEventListener("input", () => {
-        window.clearTimeout(renderMenu.timer);
-        renderMenu.timer = window.setTimeout(renderMenu, 220);
+        window.clearTimeout(generate.timer);
+        generate.timer = window.setTimeout(generate, 220);
       });
     });
 
-    renderMenu();
+    generate();
   </script>
 </body>
 </html>

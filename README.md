@@ -1,14 +1,15 @@
 # Cocktail Menu Generator
 
-A static GitHub Pages demo for Route A: helping bars upload an old menu, clean up cocktail information, and generate an upgraded vintage-style menu preview.
+A static GitHub Pages demo for Route A: helping users enter a cocktail name and recipe, enrich the content with common cocktail reference data, and generate a vintage Cocktail Index style menu card.
 
 Current demo features:
 
-- Upload an existing menu image for reference
-- Edit bar name, menu intro, footer copy, cocktail names, tasting notes, and prices
-- Generate a refined menu preview in the current hand-drawn vintage style
+- Enter a cocktail name and recipe
+- Upload a cocktail reference image
+- Use built-in common cocktail data for Paloma, Negroni, Martini, Margarita, Mojito, and Old Fashioned
+- Generate a Cocktail Index style card with category, glass, base spirit, taste, ingredients, steps, taste notes, notebook note, and unlock hint
 - Print or save the menu as PDF through the browser print dialog
-- Copy the optimized menu text
+- Copy the generated menu text
 
 ## GitHub Pages
 
